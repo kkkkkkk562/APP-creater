@@ -1,0 +1,6 @@
+{
+  "name": "KotlinDroid",
+  "description": "Offline Android & Game IDE with Kotlin, Java, XML, C++, Rust, Voxel 3D engine, and module manager.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
