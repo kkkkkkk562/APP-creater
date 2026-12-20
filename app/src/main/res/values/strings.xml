@@ -1,3 +1,9 @@
 <resources>
     <string name="app_name">KotlinDroid</string>
+    <string name="privacy_policy_title">Privacy Policy &amp; Data Protection Notice</string>
+    <string name="privacy_policy_subtitle">Please read and scroll through all sections below before continuing to KotlinDroid.</string>
+    <string name="privacy_policy_scroll_hint">Scroll to the bottom of all sections to unlock Accept</string>
+    <string name="privacy_policy_scroll_complete">You have read to the end. Choose Accept to open KotlinDroid or Reject to exit.</string>
+    <string name="privacy_policy_accept">Accept &amp; Continue</string>
+    <string name="privacy_policy_reject">Reject &amp; Exit</string>
 </resources>

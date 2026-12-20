@@ -66,10 +66,12 @@ data class StudioUiState(
     val showNewProjectWizard: Boolean = false,
     val showSavedProjectsDialog: Boolean = false,
     val showBootSplashScreen: Boolean = true,
+    val hasAcceptedPrivacyPolicy: Boolean = false,
     val isAutoSaveEnabled: Boolean = true,
     val isAutoCloseBootEnabled: Boolean = false,
     val editorFontSize: Float = 12f,
     val showSettingsDialog: Boolean = false,
+    val showPrivacyPolicyDialog: Boolean = false,
     val showUnsavedChangesDialog: Boolean = false,
     val showProjectImporterDialog: Boolean = false,
     val showTopSliderBar: Boolean = false,
@@ -126,7 +128,11 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
     private val settingsManager = com.example.data.repository.StudioSettingsManager.getInstance(application)
     private var sdkDownloadJob: Job? = null
 
-    private val _uiState = MutableStateFlow(StudioUiState())
+    private val _uiState = MutableStateFlow(
+        StudioUiState(
+            hasAcceptedPrivacyPolicy = settingsManager.hasAcceptedPrivacyPolicy
+        )
+    )
     val uiState: StateFlow<StudioUiState> = _uiState.asStateFlow()
 
     init {
@@ -2697,6 +2703,16 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
         _uiState.update { it.copy(showBootSplashScreen = open) }
     }
 
+    fun acceptPrivacyPolicy() {
+        settingsManager.hasAcceptedPrivacyPolicy = true
+        _uiState.update {
+            it.copy(
+                hasAcceptedPrivacyPolicy = true,
+                showBootSplashScreen = false
+            )
+        }
+    }
+
     fun loadSavedProjects() {
         viewModelScope.launch {
             try {
@@ -2929,6 +2945,21 @@ class StudioViewModel(application: Application) : AndroidViewModel(application) 
 
     fun setSettingsDialogOpen(open: Boolean) {
         _uiState.update { it.copy(showSettingsDialog = open) }
+    }
+
+    fun setPrivacyPolicyDialogOpen(open: Boolean) {
+        _uiState.update { it.copy(showPrivacyPolicyDialog = open) }
+    }
+
+    fun reopenPrivacyPolicyGate() {
+        settingsManager.hasAcceptedPrivacyPolicy = false
+        _uiState.update {
+            it.copy(
+                hasAcceptedPrivacyPolicy = false,
+                showSettingsDialog = false,
+                showPrivacyPolicyDialog = false
+            )
+        }
     }
 
     fun saveSettings(autoSave: Boolean, autoCloseBoot: Boolean, fontSize: Float) {

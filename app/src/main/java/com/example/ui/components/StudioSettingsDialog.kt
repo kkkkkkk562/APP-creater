@@ -25,6 +25,8 @@ fun StudioSettingsDialog(
     initialFontSize: Float,
     onSaveSettings: (autoSave: Boolean, autoCloseBoot: Boolean, fontSize: Float) -> Unit,
     onDismiss: () -> Unit,
+    onViewPrivacyPolicy: () -> Unit = {},
+    onReopenPrivacyConsent: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     var autoSave by remember(initialAutoSave) { mutableStateOf(initialAutoSave) }
@@ -124,6 +126,48 @@ fun StudioSettingsDialog(
                         steps = 14,
                         modifier = Modifier.testTag("settings_font_size_slider")
                     )
+                }
+
+                HorizontalDivider(color = StudioDarkBorder)
+
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = "Privacy Policy & Consent",
+                        color = Color.White,
+                        fontWeight = FontWeight.SemiBold,
+                        fontSize = 13.sp
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                onDismiss()
+                                onViewPrivacyPolicy()
+                            },
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_view_privacy_policy_button"),
+                            border = BorderStroke(1.dp, StudioBlue.copy(alpha = 0.6f))
+                        ) {
+                            Text("View Policy", color = StudioBlueLight, fontSize = 12.sp)
+                        }
+                        OutlinedButton(
+                            onClick = onReopenPrivacyConsent,
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("settings_reopen_privacy_gate_button"),
+                            border = BorderStroke(1.dp, StudioDarkBorder)
+                        ) {
+                            Text("Review Prompt", color = Color(0xFFCBD5E1), fontSize = 12.sp)
+                        }
+                    }
                 }
 
                 Row(

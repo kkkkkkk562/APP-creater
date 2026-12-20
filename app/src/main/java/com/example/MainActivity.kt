@@ -15,12 +15,27 @@ import androidx.compose.ui.Modifier
 import com.example.ui.StudioScreen
 import com.example.ui.StudioViewModel
 import com.example.ui.components.CodeBootSplashScreen
+import com.example.ui.components.PrivacyPolicyScreen
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.theme.StudioDarkBg
 
 class MainActivity : ComponentActivity() {
 
     private val viewModel: StudioViewModel by viewModels()
+
+    private enum class RootDestination {
+        PRIVACY_POLICY,
+        BOOT_SPLASH,
+        STUDIO
+    }
+
+    private fun closeAppOnPrivacyRejection() {
+        try {
+            finishAndRemoveTask()
+        } catch (_: Throwable) {
+            finish()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -35,28 +50,42 @@ class MainActivity : ComponentActivity() {
                     color = StudioDarkBg
                 ) {
                     val state by viewModel.uiState.collectAsState()
+                    val destination = when {
+                        !state.hasAcceptedPrivacyPolicy -> RootDestination.PRIVACY_POLICY
+                        state.showBootSplashScreen -> RootDestination.BOOT_SPLASH
+                        else -> RootDestination.STUDIO
+                    }
 
                     AnimatedContent(
-                        targetState = state.showBootSplashScreen,
+                        targetState = destination,
                         transitionSpec = {
-                            fadeIn(animationSpec = tween(400)) togetherWith fadeOut(animationSpec = tween(400))
+                            fadeIn(animationSpec = tween(300)) togetherWith fadeOut(animationSpec = tween(250))
                         },
-                        label = "boot_splash_transition"
-                    ) { isBooting ->
-                        if (isBooting) {
-                            CodeBootSplashScreen(
-                                onFinishBoot = { viewModel.setBootSplashScreenOpen(false) },
-                                onOpenSavedProjects = {
-                                    viewModel.setBootSplashScreenOpen(false)
-                                    viewModel.setSavedProjectsDialogOpen(true)
-                                },
-                                onOpenNewProject = {
-                                    viewModel.setBootSplashScreenOpen(false)
-                                    viewModel.setNewProjectWizardOpen(true)
-                                }
-                            )
-                        } else {
-                            StudioScreen(viewModel = viewModel)
+                        label = "root_destination_transition"
+                    ) { target ->
+                        when (target) {
+                            RootDestination.PRIVACY_POLICY -> {
+                                PrivacyPolicyScreen(
+                                    onAccept = { viewModel.acceptPrivacyPolicy() },
+                                    onReject = { closeAppOnPrivacyRejection() }
+                                )
+                            }
+                            RootDestination.BOOT_SPLASH -> {
+                                CodeBootSplashScreen(
+                                    onFinishBoot = { viewModel.setBootSplashScreenOpen(false) },
+                                    onOpenSavedProjects = {
+                                        viewModel.setBootSplashScreenOpen(false)
+                                        viewModel.setSavedProjectsDialogOpen(true)
+                                    },
+                                    onOpenNewProject = {
+                                        viewModel.setBootSplashScreenOpen(false)
+                                        viewModel.setNewProjectWizardOpen(true)
+                                    }
+                                )
+                            }
+                            RootDestination.STUDIO -> {
+                                StudioScreen(viewModel = viewModel)
+                            }
                         }
                     }
                 }

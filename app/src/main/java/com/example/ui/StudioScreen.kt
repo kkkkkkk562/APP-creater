@@ -123,12 +123,13 @@ fun StudioScreen(
             state.showApkAnalyzerDialog || state.showLocalVcsDialog || state.showGlobalSearchDialog || state.showDexDisassemblerDialog ||
             state.showManifestDialog || state.showSdkManagerDialog || state.showOfflineProofDialog || state.showRustImportDialog ||
             state.showNewProjectWizard || state.showSavedProjectsDialog || state.showBootSplashScreen || state.showSettingsDialog ||
-            state.showUnsavedChangesDialog || state.showProjectImporterDialog || state.showSaveProjectSuccessDialog
+            state.showPrivacyPolicyDialog || state.showUnsavedChangesDialog || state.showProjectImporterDialog || state.showSaveProjectSuccessDialog
 
     BackHandler(enabled = hasOpenDialog) {
         if (state.showBuildOutputDialog) viewModel.setBuildOutputDialogOpen(false)
         else if (state.showSaveProjectSuccessDialog) viewModel.dismissSaveProjectSuccessDialog()
         else if (state.showProjectImporterDialog) viewModel.setProjectImporterDialogOpen(false)
+        else if (state.showPrivacyPolicyDialog) viewModel.setPrivacyPolicyDialogOpen(false)
         else if (state.showSettingsDialog) viewModel.setSettingsDialogOpen(false)
         else if (state.showUnsavedChangesDialog) viewModel.dismissUnsavedChangesDialog()
         else if (state.showSavedProjectsDialog) viewModel.setSavedProjectsDialogOpen(false)
@@ -950,8 +951,25 @@ fun StudioScreen(
                     onSaveSettings = { autoSave, autoClose, fontSize ->
                         viewModel.saveSettings(autoSave, autoClose, fontSize)
                     },
-                    onDismiss = { viewModel.setSettingsDialogOpen(false) }
+                    onDismiss = { viewModel.setSettingsDialogOpen(false) },
+                    onViewPrivacyPolicy = { viewModel.setPrivacyPolicyDialogOpen(true) },
+                    onReopenPrivacyConsent = { viewModel.reopenPrivacyPolicyGate() }
                 )
+            }
+
+            // Full-screen Dialog: Read-only Privacy Policy Viewer from Settings
+            if (state.showPrivacyPolicyDialog) {
+                androidx.compose.ui.window.Dialog(
+                    onDismissRequest = { viewModel.setPrivacyPolicyDialogOpen(false) },
+                    properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
+                ) {
+                    PrivacyPolicyScreen(
+                        onAccept = {},
+                        onReject = {},
+                        isReadOnlyViewer = true,
+                        onCloseViewer = { viewModel.setPrivacyPolicyDialogOpen(false) }
+                    )
+                }
             }
 
             // Dialog: Unsaved Changes Confirmation (when Auto-Save is OFF and dirty file tab is closed)

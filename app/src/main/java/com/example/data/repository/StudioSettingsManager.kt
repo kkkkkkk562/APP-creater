@@ -31,6 +31,25 @@ class StudioSettingsManager private constructor(context: Context) {
             prefs.edit().putBoolean(KEY_HAS_COMPLETED_INITIAL_SETUP, value).apply()
         }
 
+    var hasAcceptedPrivacyPolicy: Boolean
+        get() = prefs.getBoolean(KEY_PRIVACY_POLICY_ACCEPTED, false) &&
+            prefs.getInt(KEY_PRIVACY_POLICY_VERSION, 0) >= CURRENT_PRIVACY_POLICY_VERSION
+        set(value) {
+            if (value) {
+                prefs.edit()
+                    .putBoolean(KEY_PRIVACY_POLICY_ACCEPTED, true)
+                    .putInt(KEY_PRIVACY_POLICY_VERSION, CURRENT_PRIVACY_POLICY_VERSION)
+                    .putLong(KEY_PRIVACY_POLICY_ACCEPTED_AT, System.currentTimeMillis())
+                    .apply()
+            } else {
+                prefs.edit()
+                    .putBoolean(KEY_PRIVACY_POLICY_ACCEPTED, false)
+                    .remove(KEY_PRIVACY_POLICY_VERSION)
+                    .remove(KEY_PRIVACY_POLICY_ACCEPTED_AT)
+                    .apply()
+            }
+        }
+
     fun saveAll(autoSave: Boolean, autoCloseBoot: Boolean, fontSize: Float) {
         prefs.edit()
             .putBoolean(KEY_AUTO_SAVE, autoSave)
@@ -45,6 +64,10 @@ class StudioSettingsManager private constructor(context: Context) {
         private const val KEY_AUTO_SAVE = "pref_auto_save_enabled"
         private const val KEY_FONT_SIZE = "pref_editor_font_size"
         private const val KEY_HAS_COMPLETED_INITIAL_SETUP = "pref_has_completed_initial_setup"
+        private const val KEY_PRIVACY_POLICY_ACCEPTED = "pref_privacy_policy_accepted"
+        private const val KEY_PRIVACY_POLICY_VERSION = "pref_privacy_policy_version"
+        private const val KEY_PRIVACY_POLICY_ACCEPTED_AT = "pref_privacy_policy_accepted_at"
+        const val CURRENT_PRIVACY_POLICY_VERSION = 1
 
         @Volatile
         private var INSTANCE: StudioSettingsManager? = null

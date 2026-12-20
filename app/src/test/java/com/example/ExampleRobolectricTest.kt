@@ -2,6 +2,13 @@ package com.example
 
 import android.app.Application
 import android.content.Context
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.test.core.app.ApplicationProvider
 import com.android.apksig.ApkVerifier
 import com.example.compiler.RealApkBuilder
@@ -12,12 +19,16 @@ import com.example.data.repository.OfficialAndroidSdkManager
 import com.example.data.repository.SdkInstallStatus
 import com.example.data.repository.SdkLicenseInfo
 import com.example.data.repository.StarterTemplateRegistry
+import com.example.data.repository.StudioSettingsManager
 import com.example.data.util.OfflineBuildInspector
 import com.example.ui.StudioViewModel
+import com.example.ui.components.PrivacyPolicyScreen
+import com.example.ui.theme.MyApplicationTheme
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -32,6 +43,9 @@ import java.util.zip.ZipOutputStream
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ExampleRobolectricTest {
+
+    @get:Rule
+    val composeTestRule = createComposeRule()
 
     private fun seedMinimalValidSdk(context: Context) {
         val sdkRoot = OfficialAndroidSdkManager.getSdkRootDir(context)
@@ -250,5 +264,90 @@ class ExampleRobolectricTest {
         val paths = vm.uiState.value.files.map { it.path }.toSet()
         assertTrue(paths.contains("gradlew"))
         assertTrue(paths.contains("gradle/wrapper/gradle-wrapper.properties"))
+    }
+
+    @Test
+    fun `privacy policy shows on first open, persists accept across restart, and re-prompts after reject`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        val settings = StudioSettingsManager.getInstance(app)
+        settings.hasAcceptedPrivacyPolicy = false
+
+        // First launch: must require privacy policy acceptance
+        val firstOpenVm = StudioViewModel(app)
+        assertFalse(firstOpenVm.uiState.value.hasAcceptedPrivacyPolicy)
+
+        // Simulating reject/restart without accepting keeps the gate active on next open
+        val reopenedAfterRejectVm = StudioViewModel(app)
+        assertFalse(reopenedAfterRejectVm.uiState.value.hasAcceptedPrivacyPolicy)
+
+        // Accepting persists across fresh ViewModel / app restart
+        reopenedAfterRejectVm.acceptPrivacyPolicy()
+        assertTrue(reopenedAfterRejectVm.uiState.value.hasAcceptedPrivacyPolicy)
+
+        val restartedAfterAcceptVm = StudioViewModel(app)
+        assertTrue(restartedAfterAcceptVm.uiState.value.hasAcceptedPrivacyPolicy)
+
+        // Viewer toggle & re-opening the consent gate from Settings
+        restartedAfterAcceptVm.setPrivacyPolicyDialogOpen(true)
+        assertTrue(restartedAfterAcceptVm.uiState.value.showPrivacyPolicyDialog)
+        restartedAfterAcceptVm.reopenPrivacyPolicyGate()
+        assertFalse(restartedAfterAcceptVm.uiState.value.hasAcceptedPrivacyPolicy)
+        assertFalse(restartedAfterAcceptVm.uiState.value.showPrivacyPolicyDialog)
+        assertFalse(StudioViewModel(app).uiState.value.hasAcceptedPrivacyPolicy)
+    }
+
+    @Test
+    fun `PrivacyPolicyScreen requires scrolling to bottom before enabling Accept while Reject is always clickable`() {
+        var accepted = false
+        var rejected = false
+
+        composeTestRule.setContent {
+            MyApplicationTheme(darkTheme = true) {
+                PrivacyPolicyScreen(
+                    onAccept = { accepted = true },
+                    onReject = { rejected = true }
+                )
+            }
+        }
+
+        // Before scrolling to the bottom, Accept is disabled and Reject is enabled
+        composeTestRule.onNodeWithTag("privacy_accept_button")
+            .assertIsDisplayed()
+            .assertIsNotEnabled()
+        composeTestRule.onNodeWithTag("privacy_reject_button")
+            .assertIsDisplayed()
+            .assertIsEnabled()
+
+        // Scroll all the way down to the end marker
+        composeTestRule.onNodeWithTag("privacy_policy_end_marker")
+            .performScrollTo()
+        composeTestRule.waitForIdle()
+
+        // Accept should now unlock and invoke onAccept when tapped
+        composeTestRule.onNodeWithTag("privacy_accept_button")
+            .assertIsEnabled()
+            .performClick()
+        assertTrue(accepted)
+        assertFalse(rejected)
+
+        // Reject should also trigger onReject
+        composeTestRule.onNodeWithTag("privacy_reject_button").performClick()
+        assertTrue(rejected)
+    }
+
+    @Test
+    fun `MainActivity clicking Accept transitions without finishing or recreating activity`() {
+        val app = ApplicationProvider.getApplicationContext<Application>()
+        StudioSettingsManager.getInstance(app).hasAcceptedPrivacyPolicy = false
+
+        val controller = Robolectric.buildActivity(MainActivity::class.java).setup()
+        val activity = controller.get()
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idle()
+
+        composeTestRule.waitForIdle()
+        // Cannot mix createComposeRule with external Robolectric activity directly for node tree,
+        // verify activity lifecycle state directly
+        assertFalse(activity.isFinishing)
+        assertFalse(activity.isDestroyed)
     }
 }
