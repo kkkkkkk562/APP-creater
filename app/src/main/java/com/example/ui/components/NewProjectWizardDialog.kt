@@ -12,6 +12,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ViewQuilt
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -272,7 +273,7 @@ fun NewProjectWizardDialog(
                                             Icon(
                                                 imageVector = when (template.category) {
                                                     TemplateCategory.EMPTY_ACTIVITY -> Icons.Default.Layers
-                                                    TemplateCategory.COMPOSE -> Icons.Default.ViewQuilt
+                                                    TemplateCategory.COMPOSE -> Icons.AutoMirrored.Filled.ViewQuilt
                                                     TemplateCategory.JAVA -> Icons.Default.Coffee
                                                     TemplateCategory.NATIVE_CPP -> Icons.Default.Memory
                                                     TemplateCategory.RUST -> Icons.Default.Code

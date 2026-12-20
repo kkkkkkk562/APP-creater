@@ -13,6 +13,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.RotateRight
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -117,7 +120,7 @@ fun VoxelStudioView(
                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(Icons.Default.RotateRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
+                    Icon(Icons.AutoMirrored.Filled.RotateRight, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp))
                     Spacer(modifier = Modifier.width(4.dp))
                     Text(if (isAutoOrbiting) "Orbiting" else "Auto Orbit", color = Color.White, fontSize = 11.sp)
                 }
@@ -398,7 +401,7 @@ fun VoxelStudioView(
                                     onWorldStateChange(worldState.copy(cameraYaw = ((worldState.cameraYaw - 15f) % 360f + 360f) % 360f))
                                 }
                         ) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Turn Left", tint = Color.White, modifier = Modifier.padding(6.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Turn Left", tint = Color.White, modifier = Modifier.padding(6.dp))
                         }
 
                         Spacer(modifier = Modifier.width(32.dp))
@@ -416,7 +419,7 @@ fun VoxelStudioView(
                                     onWorldStateChange(worldState.copy(cameraYaw = ((worldState.cameraYaw + 15f) % 360f + 360f) % 360f))
                                 }
                         ) {
-                            Icon(Icons.Default.ArrowForward, contentDescription = "Turn Right", tint = Color.White, modifier = Modifier.padding(6.dp))
+                            Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = "Turn Right", tint = Color.White, modifier = Modifier.padding(6.dp))
                         }
                     }
 

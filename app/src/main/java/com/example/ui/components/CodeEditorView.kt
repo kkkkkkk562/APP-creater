@@ -10,6 +10,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.FormatAlignLeft
+import androidx.compose.material.icons.automirrored.filled.Redo
+import androidx.compose.material.icons.automirrored.filled.Undo
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -645,7 +648,7 @@ private fun EditorToolbarRow(
             enabled = canUndo
         ) {
             Icon(
-                imageVector = Icons.Default.Undo,
+                imageVector = Icons.AutoMirrored.Filled.Undo,
                 contentDescription = "Undo",
                 tint = if (canUndo) Color.White else Color.DarkGray,
                 modifier = Modifier.size(16.dp)
@@ -658,7 +661,7 @@ private fun EditorToolbarRow(
             enabled = canRedo
         ) {
             Icon(
-                imageVector = Icons.Default.Redo,
+                imageVector = Icons.AutoMirrored.Filled.Redo,
                 contentDescription = "Redo",
                 tint = if (canRedo) Color.White else Color.DarkGray,
                 modifier = Modifier.size(16.dp)
@@ -682,7 +685,7 @@ private fun EditorToolbarRow(
             onClick = onAutoFormat
         ) {
             Icon(
-                imageVector = Icons.Default.FormatAlignLeft,
+                imageVector = Icons.AutoMirrored.Filled.FormatAlignLeft,
                 contentDescription = "Auto Format",
                 tint = StudioBlueHover,
                 modifier = Modifier.size(16.dp)

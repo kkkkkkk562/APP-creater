@@ -744,7 +744,7 @@ object OfflineSdkLibraryEngine {
 
         return listOf(
             "Wired Gradle $gradleVersion distribution to ${gradleBin.relativeTo(sdkRoot).invariantSeparatorsPath}",
-            "Staged Gradle Wrapper JAR (${wrapperJar.length()} B) & properties in ${wrapperProps.parentFile.relativeTo(sdkRoot).invariantSeparatorsPath}/",
+            "Staged Gradle Wrapper JAR (${wrapperJar.length()} B) & properties in ${wrapperProps.parentFile?.relativeTo(sdkRoot)?.invariantSeparatorsPath ?: "gradle/wrapper"}/",
             "Staged gradlew & gradlew.bat linked to SDK (${gradlewUnix.name}, ${gradlewBat.name})"
         )
     }

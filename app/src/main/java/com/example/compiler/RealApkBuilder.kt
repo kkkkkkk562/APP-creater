@@ -1508,7 +1508,7 @@ object RealApkBuilder {
         val signerName = if (isRelease) "RELEASE" else "CERT"
         val signerConfig = ApkSigner.SignerConfig.Builder(
             signerName,
-            identity.keyPair.private,
+            com.android.apksig.KeyConfig.Jca(identity.keyPair.private),
             listOf(x509Cert)
         ).build()
 

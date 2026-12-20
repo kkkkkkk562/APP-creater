@@ -12,6 +12,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowRight
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -312,7 +314,7 @@ fun ProjectExplorer(
             }
         }
 
-        Divider(color = StudioDarkBorder, thickness = 1.dp)
+        HorizontalDivider(color = StudioDarkBorder, thickness = 1.dp)
 
         // Empty Workspace State
         if (files.isEmpty()) {
@@ -1088,7 +1090,7 @@ fun TreeFolderItem(
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
-            imageVector = if (isExpanded) Icons.Default.ArrowDropDown else Icons.Default.ArrowRight,
+            imageVector = if (isExpanded) Icons.Default.ArrowDropDown else Icons.AutoMirrored.Filled.ArrowRight,
             contentDescription = null,
             tint = Color.Gray,
             modifier = Modifier.size(16.dp)
@@ -1132,7 +1134,7 @@ fun TreeFileItem(
         FileLanguage.RUST -> Pair(Icons.Default.Settings, StudioOrange)
         FileLanguage.GLSL -> Pair(Icons.Default.Lightbulb, StudioYellow)
         FileLanguage.JSON, FileLanguage.TOML -> Pair(Icons.Default.DataObject, StudioDarkBorder)
-        else -> Pair(Icons.Default.InsertDriveFile, Color.Gray)
+        else -> Pair(Icons.AutoMirrored.Filled.InsertDriveFile, Color.Gray)
     }
 
     Box {

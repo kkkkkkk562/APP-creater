@@ -1076,7 +1076,7 @@ fun StudioScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            if (isSuccess && saveResult != null) {
+                            if (isSuccess) {
                                 Text(
                                     text = "Your project has been packaged as a standalone offline ZIP archive and written directly to your Android device's Downloads directory.",
                                     color = Color.LightGray,

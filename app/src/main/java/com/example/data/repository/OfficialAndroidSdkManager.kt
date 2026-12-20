@@ -2171,8 +2171,9 @@ object OfficialAndroidSdkManager {
                     if (!entry.isDirectory) {
                         val norm = entry.name.replace('\\', '/').trimStart('/')
                         val stripped = when {
-                            stripSingleWrapper && singleWrapper != null -> norm.removePrefix("$singleWrapper/")
-                            inferredComponentBase != null && singleWrapper != null && !singleWrapper.contains('.') ->
+                            singleWrapper == null -> norm
+                            stripSingleWrapper -> norm.removePrefix("$singleWrapper/")
+                            inferredComponentBase != null && !singleWrapper.contains('.') ->
                                 norm.removePrefix("$singleWrapper/")
                             else -> norm
                         }

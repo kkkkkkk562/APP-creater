@@ -10,6 +10,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -395,7 +397,7 @@ fun GlobalSearchReplaceDialog(
                                 ) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(
-                                            imageVector = Icons.Default.InsertDriveFile,
+                                            imageVector = Icons.AutoMirrored.Filled.InsertDriveFile,
                                             contentDescription = null,
                                             tint = when {
                                                 result.file.name.endsWith(".kt") -> StudioPurpleLight
@@ -491,7 +493,7 @@ fun GlobalSearchReplaceDialog(
                                         )
 
                                         Icon(
-                                            imageVector = Icons.Default.ArrowForward,
+                                            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
                                             contentDescription = "Jump to line",
                                             tint = Color.Gray,
                                             modifier = Modifier.size(14.dp)

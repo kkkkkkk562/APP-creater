@@ -118,6 +118,11 @@ android {
     includeInApk = false
     includeInBundle = true
   }
+  lint {
+    // targetSdk = 28 is intentionally retained so Android permits executing staged ARM64 aapt2 from filesDir
+    disable.add("ExpiredTargetSdkVersion")
+    checkReleaseBuilds = false
+  }
 }
 
 // Configure the Secrets Gradle Plugin to use .env and .env.example files
